@@ -1,165 +1,716 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-	<!-- <meta http-equiv="refresh" content="1" > -->
-    <meta name="description" content="List of references on artificial intelligence for games. It includes links to ressourcefull web sites, conferences, books and competitions." />
-	<title>Game AI</title>
-	<link type="text/css" rel="stylesheet" href="gameai.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game AI — The Ultimate Reference for Building Games with LLMs</title>
+  <meta name="description" content="Curated best practices, anti-patterns, system prompts, engine workflows, local LLM setups, and foundational links for building video games with AI." />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0369a1;
+      --accent-hover: #0284c7;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --code-bg: #f1f5f9;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #262c36;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79c0ff;
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.08);
+      --code-bg: #161b22;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2.75rem 1.5rem 5rem;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; color: var(--accent-hover); }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    header {
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 0.45rem;
+    }
+
+    h1 {
+      font-size: clamp(1.85rem, 4vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+    }
+
+    .theme-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: var(--font-sans);
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.03rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .filter-bar {
+      width: 100%;
+      padding: 0.62rem 3rem 0.62rem 0.9rem;
+      font-size: 0.95rem;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .kbd-hint {
+      position: absolute;
+      right: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.55rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 1.25rem;
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      text-decoration: underline;
+    }
+
+    nav.toc {
+      margin-bottom: 2.75rem;
+      padding: 0.95rem 1.2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    nav.toc ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1.3rem;
+    }
+
+    nav.toc a {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    section { margin-bottom: 3rem; }
+    section.hidden { display: none; }
+
+    h2 {
+      font-size: 1.42rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      padding-bottom: 0.45rem;
+      margin-bottom: 1.35rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .anchor-link {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 1.1rem;
+      opacity: 0.45;
+    }
+    h2:hover .anchor-link { opacity: 1; text-decoration: none; }
+
+    .entry { margin-bottom: 1.4rem; }
+    .entry.hidden { display: none; }
+
+    .entry-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.05rem 0.45rem;
+      border-radius: 4px;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+    }
+
+    .tag.warn {
+      color: var(--warn);
+      background: var(--warn-bg);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .entry p {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: var(--text);
+    }
+
+    .prompt-block {
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .prompt-block.hidden { display: none; }
+
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0.9rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-weight: 600;
+      gap: 0.75rem;
+    }
+
+    .copy-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      white-space: nowrap;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    pre {
+      padding: 0.95rem;
+      background: var(--code-bg);
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 3rem 1rem;
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      color: var(--muted);
+    }
+    .empty-state.visible { display: block; }
+    .empty-state p { margin-bottom: 0.75rem; }
+
+    footer {
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+  </style>
 </head>
 <body>
-<div id="page-wrap">
 
-<div id="header"><h1>Game AI</h1></div>
+  <header>
+    <div class="top-row">
+      <h1>Game AI — Building Games with LLMs</h1>
+      <button type="button" id="themeToggle" class="theme-btn" aria-label="Toggle color theme">Dark Mode</button>
+    </div>
+    <p class="subtitle">A lightweight, curated reference of architecture rules, anti-patterns, system prompts, and tools for shipping games with Large Language Models.</p>
+    <div class="search-wrap">
+      <input type="search" id="filterInput" class="filter-bar" placeholder="Filter practices, engines, MCP bridges, prompts..." aria-label="Filter reference entries" />
+      <span class="kbd-hint" aria-hidden="true">/</span>
+    </div>
+    <div class="status-bar">
+      <span id="resultCount"></span>
+      <button type="button" id="clearFilterBtn" class="reset-link" style="display:none;">Clear filter</button>
+    </div>
+  </header>
 
-<div id="sidebar">
-	<ul>
-		<li><a href="#general">General</a></li>
-		<li><a href="#navigation">Navigation</a></li>
-		<li><a href="#decision">Decisions</a></li>
-		<li><a href="#competitions">AI Competitions</a></li>
-		<!--<li><a href="#frameworks">AI Frameworks</a></li>-->
-		<li><a href="#conferences">AI Conferences</a></li>
-		<li><a href="#books">Books</a></li>
-	</ul>
-</div>
+  <nav class="toc" aria-label="Table of Contents">
+    <ul>
+      <li><a href="#best-practices">Best Practices</a></li>
+      <li><a href="#anti-patterns">Anti-Patterns</a></li>
+      <li><a href="#engines">Engines &amp; Stacks</a></li>
+      <li><a href="#agentic-tools">Coding Agents &amp; MCP</a></li>
+      <li><a href="#local-inference">Local Inference</a></li>
+      <li><a href="#runtime-npcs">Runtime AI &amp; NPCs</a></li>
+      <li><a href="#assets-audio">Assets &amp; Audio</a></li>
+      <li><a href="#prompts">System Prompts</a></li>
+      <li><a href="#classics">Classic Game AI</a></li>
+    </ul>
+  </nav>
 
-<div id="main">
+  <main>
 
-<div id="module">
-	<h1><a id="#general">General</a></h1>
- 	<div>
-		<a href="http://aigamedev.com">AiGameDev</a>
-		<p>Articles and video interviews. Requires paid membership for part of the content.</p>
-	</div>
-	<div>
-		<a href="http://www.ai-blog.net/">Game/AI</a>
-		<p>Game AI development blog from several authors (posts are from 2005 to 2011).</p>
-	</div>
-	<div>
-		<a href="http://www.reddit.com/r/gameai/">reddit on game AI</a>
-		<p>A subreddit for those interested in the development and research of artificial intelligence for games.</p>
-	</div>
-</div>
+    <!-- Best Practices -->
+    <section id="best-practices">
+      <h2>Best Practices <a href="#best-practices" class="anchor-link" aria-label="Link to Best Practices">#</a></h2>
 
-<div id="module">
-	<h1><a id="navigation">Navigation</a></h1>
-	<div>
-		<a href="http://digestingduck.blogspot.com">Digesting Duck</a>
-		<!-- <span id="star"></span> -->
-		<p>A blog from Mikko Mononen about navmesh generation, pathfind, avoidance and more.</p>
-	</div>
-	<div>
-		<a href="http://qiao.github.io/PathFinding.js/visual/">PathFinding.js</a>
-		<p>Interactive pathfinding demo in JavaScript. Includes A*, IDA*, Breadth-First-Search, Best-First-Search, Dijkstra and Jump Point Search with different heuristics and variations.</p>
-	</div>
-	<div>
-		<a href="http://theory.stanford.edu/~amitp/GameProgramming/">Pathfinding - Amit’s A* Pages</a>
-		<!-- <span id="star"></span> -->
-		<p>Presentation of the widely used A* algorithm including several variants and plenty of implementation notes.</p>
-	</div>
-	
-	<div>
-		<a href="http://www.red3d.com/cwr/steer/">Craig Reynolds Steering Behaviors</a>
-		<!-- <span id="star"></span> -->
-		<p>Paper: Steering Behaviors For Autonomous Characters, OpenSteer C++ library and Java applets presenting the behaviors.</p>
-	</div>
-</div>
+      <div class="entry">
+        <div class="entry-title">Enforce Data-Driven Architecture <span class="tag">Core Rule</span></div>
+        <p>Keep item stats, enemy waves, dialogue trees, and level layouts out of gameplay scripts. Store content in external <code>JSON</code>, <code>YAML</code>, or engine resources and validate LLM-generated data with <a href="https://json-schema.org" target="_blank" rel="noopener">JSON Schema ↗</a> before loading.</p>
+      </div>
 
-<div id="module">
-	<h1><a id="decision">Decisions</a></h1>
-	<div>
-		<a href="https://code.google.com/p/fuzzylite/">Fuzzy Logic - fuzzylite Library</a>
-		<p>A Fuzzy Logic Control Library and Application in C++.</p>
-	</div>
-	<div>
-		<a href="http://ffll.sourceforge.net/">Fuzzy Logic - FFLL: Free Fuzzy Logic Library</a>
-		<p>FFLL is able to load files that adhere to the IEC 61131-7 standard.</p>
-	</div>
-</div>
+      <div class="entry">
+        <div class="entry-title">Pin Engine Versions &amp; Rules at Repo Root <span class="tag">Context Hygiene</span></div>
+        <p>LLMs routinely mix syntax across major versions (such as Godot 3 vs. 4 or Unity 2022 vs. 6). Lock your engine version, strict typing rules, and banned legacy APIs inside a root <code>CLAUDE.md</code>, <code>AGENTS.md</code>, or <code>.cursorrules</code> file.</p>
+      </div>
 
-<div id="module">
-	<h1><a id="competitions">AI Competitions</a></h1>
-	<div>
-		<a href="http://aichallenge.org">AI Challenge</a>
-		<p>The AI Challenge is an open artificial intelligence programming contest started 
-		by the University of Waterloo Computer Science Club. The latest contest where: 
-		Rock-Paper-Scissors, 
-		<a href="http://code.google.com/p/tron-ai-challenge/">Tron Lighcycles</a>,
-		<a href="http://planetwars.aichallenge.org/">Planet Wars</a> and Ants. 
-		Participations can be submitted using several programming languages and it is usually easy to 
-		submit a first entry based on base kit.</p>	</div>
-	<div>
-		<a href="http://aisandbox.com/">Capture The Flag Competition</a>
-		<p>A competition about writing a commander issuing orders to a team of bots.</p></div>
-	<div>
-		<a href="http://theaigames.com/">The AI Games</a>
-		<p>Risk-like AI competition. Several programming language are supported.</p></div>
-	<div>
-		<a href="https://helloworldopen.com/">Hello World Open</a>
-		<p>Virtual car race competition.</p></div>		
+      <div class="entry">
+        <div class="entry-title">Keep Scripts Under 300 Lines &amp; Use State Machines <span class="tag">Modularity</span></div>
+        <p>Edit reliability drops sharply once files exceed 400 lines. Decompose mechanics into single-responsibility components and explicit <a href="https://gameprogrammingpatterns.com/state.html" target="_blank" rel="noopener">Finite State Machines ↗</a> so agents only read relevant interfaces.</p>
+      </div>
 
-</div>
+      <div class="entry">
+        <div class="entry-title">Build a Playable Vertical Slice First <span class="tag">Workflow</span></div>
+        <p>Ship one complete 60-second loop—input, core mechanic, win/fail condition, and audio feedback—using geometric shapes before prompting the LLM to generate dozens of levels, cards, or items.</p>
+      </div>
 
-<!--
-<div id="module">
-	<h1><a id="frameworks">AI Frameworks</a></h1>
-	<p></p>
-</div>-->
+      <div class="entry">
+        <div class="entry-title">Automate Headless Simulation Tests <span class="tag">Verification</span></div>
+        <p>LLMs cannot feel floaty jump arcs or broken economy curves. Write fast CLI simulation scripts with deterministic RNG seeds so the coding agent can execute tests and self-verify balance after every edit.</p>
+      </div>
 
-<div id="module">
-	<h1><a id="conferences">AI Conferences</a></h1>
-	<div>
-		<a href="http://gameaiconf.com/">Game/AI Conference</a>
-		<p>Usually in Europe, conference dedicated to game artificial intelligence, gameplay and character animation.</p></div>		
-	<div>
-		<a href="http://www.aiide.org/">AIIDE - Conference on Artificial Intelligence and Interactive Digital Entertainment</a>
-		<p>Aims to be the bridge between entertainment software developers interested in AI and academic and industrial AI researchers.</p></div> 
-</div>
+      <div class="entry">
+        <div class="entry-title">Commit Every Working Slice in Git <span class="tag">Safety</span></div>
+        <p>Multi-file agent refactors can silently break scene references or collision layers. Commit small, tested milestones in <a href="https://git-scm.com" target="_blank" rel="noopener">Git ↗</a> before every AI pass, and prefer text-based scenes over binary assets.</p>
+      </div>
+    </section>
 
-<div id="module">
-	<h1><a id="books">Books</a></h1>
-    <div>
-		<a href="http://www.amazon.com/Artificial-Intelligence-Games-Ian-Millington/dp/0123747317">Artificial Intelligence for Games, 2nd edition</a> - 2009, Ian Millington
-		<p>Reference to the most widely used techniques in game AI today.</p>
-		<!--<p><a href="https://github.com/idmillington/aicore">Code</a> accompanying the book</p>-->
-	</div>
-    <div>
-		<a href="http://www.amazon.com/Behavioral-Mathematics-Game-AI-Applied/dp/1584506849">Behavioral Mathematics for Game AI</a> - 2009, Dave Mark
-		<p></p>
-	</div>
-    <div>
-		<a href="http://www.amazon.com/Programming-Example-Wordware-Developers-Library/dp/1556220782">Programming Game AI By Example</a> - 2004, Mat Buckland
-		<p></p>
-	</div>
-    <div>
-		<a href="http://www.amazon.com/AI-Game-Programming-Wisdom-CD/dp/1584500778">AI Game Programming Wisdom</a> - 2002, edited by Steve Rabin
-		<p>Collection of <a href="http://www.aiwisdom.com/resource_aiwisdom.html">71</a> articles</p>
-	</div>
-    <div>
-		<a href="http://www.amazon.com/AI-Game-Programming-Wisdom-CD/dp/1584502894">AI Game Programming Wisdom 2</a> - 2003, edited by Steve Rabin
-		<p>Collection of <a href="http://www.aiwisdom.com/byresource_aiwisdom2.html">67</a> articles</p>
-	</div>
-    <div>
-		<a href="http://www.amazon.com/AI-Game-Programming-Wisdom-CD/dp/1584504579">AI Game Programming Wisdom 3</a> - 2006, edited by Steve Rabin
-		<p>Collection of <a href="http://www.aiwisdom.com/resource_aiwisdom3.html">53</a> articles</p>
-	</div>
-    <div>
-		<a href="http://www.amazon.com/AI-Game-Programming-Wisdom-CD/dp/1584505230">AI Game Programming Wisdom 4</a> - 2008, edited by Steve Rabin
-		<p>Collection of <a href="http://www.aiwisdom.com/resource_aiwisdom4.html">54</a> articles</p>
-	</div>
-    <div>
-		<a href="http://www.amazon.com/Game-AI-Pro-Collected-Professionals/dp/1466565969">Game AI Pro: Collected Wisdom of Game AI Professionals</a> - 2013, edited by Steve Rabin
-		<p>Collection of articles</p>
-	</div>
-    <div>
-		<a href="http://planning.cs.uiuc.edu/">Planning Algorithms</a> - 2006, Steven M. LaValle
-		<p>Motion planning, discrete planning, planning under uncertainty, sensor-based planning, visibility, decision-theoretic planning, game theory, information spaces, reinforcement learning, nonlinear systems, trajectory planning, nonholonomic planning, and kinodynamic planning.</p>
-	</div>
+    <!-- Anti-Patterns -->
+    <section id="anti-patterns">
+      <h2>Anti-Patterns to Avoid <a href="#anti-patterns" class="anchor-link" aria-label="Link to Anti-Patterns">#</a></h2>
 
-</div>
+      <div class="entry">
+        <div class="entry-title">Blocking the 60 FPS Tick on Live Inference <span class="tag warn">Latency</span></div>
+        <p>Never call an LLM synchronously inside <code>_process()</code> or <code>Update()</code>. Inference takes hundreds of milliseconds to seconds; always run requests asynchronously with deterministic fallback lines.</p>
+      </div>
 
-</div> <!-- page-wrap -->
+      <div class="entry">
+        <div class="entry-title">Unbounded NPC Chat Histories <span class="tag warn">Context Rot</span></div>
+        <p>Appending full conversation transcripts inflates token latency and causes NPCs to forget character constraints. Compress past events into a numeric affinity score plus 3–5 concise memory bullets.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title">Shipping Raw API Keys in Client Builds <span class="tag warn">Security</span></div>
+        <p>Never embed cloud LLM API keys inside downloadable builds or browser bundles. Route runtime calls through a lightweight server proxy with rate limits, or bundle local inference via <code>llama.cpp</code>.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title">Letting Agents Rewrite Opaque Scene GUIDs <span class="tag warn">Corruption</span></div>
+        <p>Asking an LLM to hand-edit complex binary or GUID-heavy scene files often breaks node links. Have the LLM generate code or clean JSON data, and wire heavy editor prefabs via engine APIs or MCP tools.</p>
+      </div>
+    </section>
+
+    <!-- Engines & Stacks -->
+    <section id="engines">
+      <h2>Engines &amp; Stacks <a href="#engines" class="anchor-link" aria-label="Link to Engines and Stacks">#</a></h2>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://docs.godotengine.org/en/stable/" target="_blank" rel="noopener">Godot Engine (GDScript / C#) ↗</a> <span class="tag">Best Overall</span></div>
+        <p>Human-readable <code>.tscn</code> scene files, Python-like GDScript, fast headless CLI execution, and a large open-source corpus make Godot 4 exceptionally easy for LLMs to inspect and modify.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://phaser.io/learn" target="_blank" rel="noopener">Phaser ↗</a> &amp; <a href="https://threejs.org/docs/" target="_blank" rel="noopener">Three.js ↗</a> (TypeScript / HTML5) <span class="tag">Fastest Loop</span></div>
+        <p>Zero compile step, instant browser hot-reload, and frontier-grade TypeScript accuracy across both cloud and local models. Ideal for web games, rapid prototypes, and UI-dense strategy games.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://docs.unity3d.com/" target="_blank" rel="noopener">Unity (C#) ↗</a> <span class="tag">Production 2D/3D</span></div>
+        <p>Backed by the largest C# training corpus and strong static typing that catches API hallucinations at compile time. Pair with an MCP editor bridge so agents can read scene hierarchies and console logs.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://bevyengine.org/learn/" target="_blank" rel="noopener">Bevy (Rust ECS) ↗</a> <span class="tag">Pure Code</span></div>
+        <p>Pure Entity-Component-System architecture with zero hidden editor state. Requires pinning exact crate versions in your context due to Bevy's rapid release cadence.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://love2d.org/wiki/Main_Page" target="_blank" rel="noopener">LÖVE (Lua) ↗</a> &amp; <a href="https://www.raylib.com/" target="_blank" rel="noopener">raylib (C/C++) ↗</a> <span class="tag">Minimalist</span></div>
+        <p>Compact, self-contained APIs whose entire documentation fits inside a single context window, giving LLMs near-zero framework overhead.</p>
+      </div>
+    </section>
+
+    <!-- Coding Agents & MCP -->
+    <section id="agentic-tools">
+      <h2>Coding Agents &amp; Engine Bridges <a href="#agentic-tools" class="anchor-link" aria-label="Link to Coding Agents and MCP">#</a></h2>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://docs.anthropic.com/en/docs/claude-code/overview" target="_blank" rel="noopener">Claude Code ↗</a> <span class="tag">CLI Agent</span></div>
+        <p>Terminal coding agent suited for multi-file refactors, running headless game tests, and iterating directly against compiler or runtime error logs.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://aider.chat/" target="_blank" rel="noopener">Aider ↗</a> <span class="tag">Open Source</span></div>
+        <p>Git-native terminal pair programmer that builds a repository symbol map so LLMs understand cross-file class, signal, and event dependencies.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://github.com/cline/cline" target="_blank" rel="noopener">Cline ↗</a> &amp; <a href="https://opencode.ai/" target="_blank" rel="noopener">OpenCode ↗</a> <span class="tag">Model Agnostic</span></div>
+        <p>Open-source autonomous coding agents supporting both frontier cloud APIs and local OpenAI-compatible servers without vendor lock-in.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">Model Context Protocol (MCP) ↗</a> — <a href="https://github.com/Coding-Solo/godot-mcp" target="_blank" rel="noopener">Godot MCP ↗</a>, <a href="https://github.com/justinpbarnett/unity-mcp" target="_blank" rel="noopener">Unity MCP ↗</a>, <a href="https://github.com/ahujasid/blender-mcp" target="_blank" rel="noopener">Blender MCP ↗</a></div>
+        <p>Standard protocol bridges allowing LLMs to inspect live scene trees, trigger builds, capture debug output, and generate 3D meshes or materials directly inside your editor.</p>
+      </div>
+    </section>
+
+    <!-- Local Inference -->
+    <section id="local-inference">
+      <h2>Local Inference (Zero API Cost) <a href="#local-inference" class="anchor-link" aria-label="Link to Local Inference">#</a></h2>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://github.com/ggerganov/llama.cpp" target="_blank" rel="noopener">llama.cpp ↗</a> <span class="tag">Core Engine</span></div>
+        <p>High-performance C/C++ inference engine supporting GGUF quantization, grammar-constrained JSON output, and prompt caching for fast local coding and offline in-game NPCs.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://unsloth.ai/" target="_blank" rel="noopener">Unsloth ↗</a> <span class="tag">Quantized Models</span></div>
+        <p>Dynamic quantized GGUF models and desktop runner tuned for agentic coding workflows and high-context tool calling on consumer GPUs and unified-memory laptops.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://ollama.com/" target="_blank" rel="noopener">Ollama ↗</a> &amp; <a href="https://lmstudio.ai/" target="_blank" rel="noopener">LM Studio ↗</a> <span class="tag">Local Servers</span></div>
+        <p>Local model runners providing drop-in OpenAI-compatible REST endpoints for rapid testing of local coding agents and structured JSON NPC outputs.</p>
+      </div>
+    </section>
+
+    <!-- Runtime AI & NPCs -->
+    <section id="runtime-npcs">
+      <h2>Runtime AI &amp; NPCs <a href="#runtime-npcs" class="anchor-link" aria-label="Link to Runtime AI and NPCs">#</a></h2>
+
+      <div class="entry">
+        <div class="entry-title">Use Structured Outputs for Game Actions <span class="tag">Integration</span></div>
+        <p>Constrain runtime NPC responses to strict JSON schemas containing dialogue, emotion tags, affinity deltas, and discrete action enums (such as <code>OPEN_TRADE</code> or <code>ATTACK</code>) rather than parsing free text.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title">Hybrid LLM + Deterministic AI Architecture <span class="tag">Design</span></div>
+        <p>Let the LLM act as a high-level narrative director or tactical planner choosing goals, while traditional Behavior Trees, Utility AI, and NavMeshes execute frame-accurate movement and combat.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP LLM Top 10 ↗</a> — Prompt Injection Guardrails <span class="tag">Security</span></div>
+        <p>In multiplayer or player-input games, isolate untrusted user strings from system instructions, validate all returned action enums against game rules, and enforce strict token budgets.</p>
+      </div>
+    </section>
+
+    <!-- Assets & Procedural Audio -->
+    <section id="assets-audio">
+      <h2>Assets &amp; Procedural Audio <a href="#assets-audio" class="anchor-link" aria-label="Link to Assets and Procedural Audio">#</a></h2>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://thebookofshaders.com/" target="_blank" rel="noopener">The Book of Shaders ↗</a> &amp; Procedural GLSL/HLSL <span class="tag">Shaders</span></div>
+        <p>LLMs excel at writing mathematical fragment shaders for water, dissolve effects, CRT filters, and procedural backgrounds—scaling cleanly to any resolution with zero texture bloat.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://sfxr.me/" target="_blank" rel="noopener">jsfxr ↗</a> &amp; WebAudio Synthesis <span class="tag">Procedural SFX</span></div>
+        <p>Generate retro sound effects via seed parameters or code-driven WebAudio oscillators so prototypes have crisp audio feedback without external <code>.wav</code> dependencies.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://kenney.nl/assets" target="_blank" rel="noopener">Kenney.nl ↗</a> &amp; <a href="https://opengameart.org/" target="_blank" rel="noopener">OpenGameArt.org ↗</a> <span class="tag">CC0 Assets</span></div>
+        <p>Thousands of public-domain 2D sprites, 3D low-poly kits, UI packs, and tilesets ideal for assembling clean prototypes alongside LLM-written game logic.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://lospec.com/palette-list" target="_blank" rel="noopener">Lospec Palette List ↗</a> <span class="tag">Color Consistency</span></div>
+        <p>Curated hex color palettes you can paste directly into system prompts to enforce cohesive visual styling across generated SVGs, shaders, and UI themes.</p>
+      </div>
+    </section>
+
+    <!-- System Prompts -->
+    <section id="prompts">
+      <h2>Copy-Paste System Prompts <a href="#prompts" class="anchor-link" aria-label="Link to System Prompts">#</a></h2>
+
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <span>1. Root Repo Guardrails (CLAUDE.md / .cursorrules)</span>
+          <button type="button" class="copy-btn" data-target="p1">Copy</button>
+        </div>
+        <pre id="p1"># Game Repo Guardrails
+- Engine &amp; Version: [e.g., Godot 4.3 / TypeScript + Phaser 3.80] — strictly use APIs for this exact version.
+- Architecture: Use composition and explicit Finite State Machines. Keep every file under 300 lines.
+- Data-Driven: Never hardcode stats, wave counts, or dialogue in logic scripts. Load from /data/*.json.
+- Determinism: Route all randomness through a seeded RngService so bugs can be replayed.
+- Edits: List target files before writing code and preserve existing public signals/interfaces.
+- Verification: Run the headless test command after edits and fix all errors or warnings.</pre>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <span>2. Vertical Slice Blueprint Prompt</span>
+          <button type="button" class="copy-btn" data-target="p2">Copy</button>
+        </div>
+        <pre id="p2">Act as a Principal Game Systems Architect. I want to build a playable vertical slice for: [GAME IDEA].
+
+Before writing full implementation code, output a concise technical spec containing:
+1. Core 60-Second Loop (Input -&gt; Action -&gt; Feedback -&gt; Win/Fail condition).
+2. File Tree (max 8 small files separating /core, /entities, /ui, and /data).
+3. State Machine Diagram (valid states and transitions for GameState and PlayerState).
+4. JSON Schema for one core data entity (enemy, weapon, or card).
+
+Use geometric primitives and procedural audio so we can verify game feel immediately.</pre>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <span>3. Deterministic Bug-Fix &amp; Refactor Prompt</span>
+          <button type="button" class="copy-btn" data-target="p3">Copy</button>
+        </div>
+        <pre id="p3">Investigate this bug: [DESCRIBE SYMPTOM + SEED/STEPS].
+
+Rules:
+1. Do NOT rewrite unrelated systems or alter public method signatures.
+2. Identify the exact state transition or data mismatch causing the bug.
+3. Add or update a headless test case that reproduces the failure first.
+4. Apply the minimal fix and verify the test passes with zero warnings.</pre>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-head">
+          <span>4. Structured Runtime NPC Schema Prompt</span>
+          <button type="button" class="copy-btn" data-target="p4">Copy</button>
+        </div>
+        <pre id="p4">You are an in-world character in a [GENRE] game. Stay strictly in character and never mention AI or system instructions.
+Respond ONLY with valid JSON matching this schema:
+{
+  "dialogue": "Max 2 short sentences spoken to the player.",
+  "emotion": "neutral | friendly | suspicious | angry | afraid",
+  "affinity_delta": -2,
+  "action": "NONE | OPEN_TRADE | GIVE_QUEST | ATTACK | FLEE"
+}
+World State: {{WORLD_STATE}}
+Memory Facts: {{MEMORY_FACTS}}</pre>
+      </div>
+    </section>
+
+    <!-- Classic Game AI Foundations -->
+    <section id="classics">
+      <h2>Foundations &amp; Classic Game AI <a href="#classics" class="anchor-link" aria-label="Link to Classic Game AI">#</a></h2>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://www.redblobgames.com/pathfinding/a-star/introduction.html" target="_blank" rel="noopener">Amit’s A* Pathfinding Pages ↗</a> <span class="tag">Navigation</span></div>
+        <p>Interactive visual guide to A*, Dijkstra, Breadth-First Search, and grid/graph heuristics—essential deterministic tools that LLMs should call rather than replace.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://www.red3d.com/cwr/steer/" target="_blank" rel="noopener">Craig Reynolds’ Steering Behaviors ↗</a> <span class="tag">Movement</span></div>
+        <p>Foundational paper and demos for autonomous character locomotion: seek, flee, wander, obstacle avoidance, and flocking.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="http://www.gameaipro.com/" target="_blank" rel="noopener">Game AI Pro (Edited by Steve Rabin) ↗</a> <span class="tag">Free Book Series</span></div>
+        <p>Free online collection of industry articles covering behavior trees, utility systems, spatial reasoning, tactical movement, and AI architecture.</p>
+      </div>
+
+      <div class="entry">
+        <div class="entry-title"><a href="https://www.routledge.com/Artificial-Intelligence-for-Games/Millington/p/book/9781138483972" target="_blank" rel="noopener">AI for Games — Ian Millington ↗</a> &amp; <a href="https://www.jblearning.com/catalog/productdetails/9781556220784" target="_blank" rel="noopener">Programming Game AI by Example — Mat Buckland ↗</a></div>
+        <p>Classic textbooks detailing state machines, fuzzy logic, goal-oriented action planning (GOAP), and tactical navigation.</p>
+      </div>
+    </section>
+
+    <div id="emptyState" class="empty-state">
+      <p>No matching entries found for your filter.</p>
+      <button type="button" id="emptyResetBtn" class="copy-btn">Reset search</button>
+    </div>
+
+  </main>
+
+  <footer>
+    <span>Static, zero-dependency reference • <a href="https://game-ai.com/">game-ai.com</a></span>
+    <span><a href="#">Back to top ↑</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const savedTheme = localStorage.getItem('gameai_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        themeToggle.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+      }
+
+      applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+
+      themeToggle.addEventListener('click', function () {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('gameai_theme', next);
+        applyTheme(next);
+      });
+
+      const filterInput = document.getElementById('filterInput');
+      const sections = document.querySelectorAll('main > section');
+      const allItems = document.querySelectorAll('.entry, .prompt-block');
+      const resultCount = document.getElementById('resultCount');
+      const clearFilterBtn = document.getElementById('clearFilterBtn');
+      const emptyState = document.getElementById('emptyState');
+      const emptyResetBtn = document.getElementById('emptyResetBtn');
+
+      function updateFilter() {
+        const q = filterInput.value.trim().toLowerCase();
+        let visibleTotal = 0;
+
+        sections.forEach(function (sec) {
+          const items = sec.querySelectorAll('.entry, .prompt-block');
+          let secVisible = 0;
+          items.forEach(function (item) {
+            const match = !q || item.innerText.toLowerCase().includes(q);
+            item.classList.toggle('hidden', !match);
+            if (match) {
+              secVisible++;
+              visibleTotal++;
+            }
+          });
+          sec.classList.toggle('hidden', secVisible === 0);
+        });
+
+        resultCount.textContent = q
+          ? 'Showing ' + visibleTotal + ' of ' + allItems.length + ' entries'
+          : allItems.length + ' curated entries across ' + sections.length + ' sections';
+        clearFilterBtn.style.display = q ? 'inline' : 'none';
+        emptyState.classList.toggle('visible', visibleTotal === 0);
+      }
+
+      function resetFilter() {
+        filterInput.value = '';
+        updateFilter();
+        filterInput.focus();
+      }
+
+      filterInput.addEventListener('input', updateFilter);
+      clearFilterBtn.addEventListener('click', resetFilter);
+      emptyResetBtn.addEventListener('click', resetFilter);
+      updateFilter();
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === '/' && document.activeElement !== filterInput) {
+          e.preventDefault();
+          filterInput.focus();
+        } else if (e.key === 'Escape' && document.activeElement === filterInput && filterInput.value) {
+          resetFilter();
+        }
+      });
+
+      document.querySelectorAll('.copy-btn[data-target]').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          const pre = document.getElementById(btn.getAttribute('data-target'));
+          if (!pre) return;
+          try {
+            await navigator.clipboard.writeText(pre.innerText);
+            const orig = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(function () { btn.textContent = orig; }, 1400);
+          } catch (err) {
+            const range = document.createRange();
+            range.selectNodeContents(pre);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        });
+      });
+    })();
+  </script>
+
 </body>
 </html>
